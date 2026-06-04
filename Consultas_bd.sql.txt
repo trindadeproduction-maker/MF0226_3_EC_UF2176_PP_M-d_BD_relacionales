@@ -1,0 +1,93 @@
+SELECT * FROM applications;
+SELECT * FROM benefits;
+SELECT * FROM candidates;
+SELECT * FROM companies;
+SELECT * FROM company_benefits;
+SELECT * FROM company_reviews;
+SELECT * FROM company_technologies;
+SELECT * FROM favorites;
+SELECT * FROM headhunters;
+SELECT * FROM interviews;
+SELECT * FROM job_offers;
+SELECT * FROM offer_technologies;
+SELECT * FROM review_comments;
+SELECT * FROM salaries;
+SELECT * FROM technologies;
+SELECT * FROM users;
+
+SELECT c.name nombre_compania,t.name nombre_tecnologia 
+FROM companies c 
+JOIN company_technologies ct ON ct.company_id = c.id
+JOIN technologies t ON t.id = ct.technology_id;
+
+
+--Ver ofertas activas.
+SELECT id,title,modality,income,location,contract_type
+FROM job_offers
+WHERE status = 'active';
+--Buscar ofertas por tecnologias
+SELECT jo.title,jo.income,jo.modality,t.name AS technology
+FROM job_offers jo
+JOIN offer_technologies ot ON jo.id = ot.offer_id
+JOIN technologies t ON ot.technology_id = t.id
+WHERE t.name = 'React';
+
+--Ver candidaturas de un candidato
+SELECT ca.full_name,jo.title,a.status,a.applied_at
+FROM applications a
+JOIN candidates ca ON a.candidate_id = ca.id
+JOIN job_offers jo ON a.offer_id = jo.id
+WHERE ca.full_name = 'Ana García';
+
+--Ranking de empresas mejor valoradas
+SELECT c.name AS company,ROUND(AVG(cr.overall_rating), 2) AS average_rating,COUNT(cr.id) AS total_reviews
+FROM company_reviews cr
+JOIN companies c ON cr.company_id = c.id
+GROUP BY c.name
+ORDER BY average_rating DESC;
+--empresas favoritas por candidato
+SELECT ca.full_name AS candidate,c.name AS favorite_company,f.created_at
+FROM favorites f
+JOIN candidates ca ON f.candidate_id = ca.id
+JOIN companies c ON f.company_id = c.id;
+
+--?Buscar ofertas activas por modalidad
+SELECT title,income,location,modality
+FROM job_offers;
+-- --------------------------------------
+-- Buscar candidatos por ubicación enfocado para headhunters
+SELECT full_name,location,experience_years,preferred_modality
+FROM candidates
+WHERE 'location' = '?';
+
+--Busqueda de ofertas de trabajo en funcion de la fecha
+
+SELECT jo.title,c.name,jo.description,jo.income
+FROM job_offers jo JOIN  companies c ON c.id = jo.company_id
+WHERE jo.created_at = 
+
+
+-- Búsqueda de ofertas de trabajo en función de la fecha en un rango
+SELECT id,title,description,income,location,contract_type,status,created_at,updated_at
+FROM job_offers
+WHERE created_at >= '2026-06-01'
+  AND created_at < '2026-06-05'
+ORDER BY created_at DESC;
+--Busqueda de oferta en funcion de la fecha de creacion actual
+
+SELECT *
+FROM job_offers
+WHERE created_at::date = CURRENT_DATE
+ORDER BY created_at DESC;
+--Busqueda de oferta en funcion de la fecha de creacion semanal
+SELECT *
+FROM job_offers
+WHERE created_at >= NOW() - INTERVAL '7 days'
+ORDER BY created_at DESC;
+
+--Busqueda por beneficios de la empresa
+SELECT c.name,jo.title,jo.status
+FROM job_offers jo JOIN companies c ON jo.id = c.id
+JOIN company_benefits cb ON cb.company_id = jo.company_id
+JOIN benefits b ON b.id = jo.id
+WHERE b.name = 'Remote work' AND jo.status = 'active';
